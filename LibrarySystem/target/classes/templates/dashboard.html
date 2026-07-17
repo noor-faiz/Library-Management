@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Library Dashboard</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg: #f0f2f5;
+            --text: #1f2937;
+            --sidebar: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar);
+            padding: 2rem;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Forms & Inputs */
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 0.8rem;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-danger { background: #ef4444; }
+
+        /* Table */
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            border-collapse: collapse;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th { background: #f9fafb; color: #6b7280; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
+        tr:last-child td { border-bottom: none; }
+
+        .badge { background: #e0e7ff; color: #4338ca; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 style="color: var(--primary);">📚 LMS Admin</h2>
+    <p>Welcome, <span th:text="${username}" style="font-weight:bold;">User</span></p>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 1rem 0;">
+
+    <h3>Add Book</h3>
+    <form action="/add" method="post">
+        <input type="number" name="id" placeholder="Book ID (Unique)" required>
+        <input type="text" name="title" placeholder="Title" required>
+        <input type="text" name="author" placeholder="Author" required>
+        <button class="btn">Add Book</button>
+    </form>
+
+    <div style="margin-top: auto;">
+        <a href="/logout" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+
+<div class="main-content">
+
+    <div class="stats-card">
+        <div>
+            <h3 style="margin:0;">Library Overview</h3>
+            <p style="margin:5px 0 0 0; opacity: 0.9;">Manage your inventory efficiently.</p>
+        </div>
+        <div style="text-align: right;">
+            <span style="font-size: 2.5rem; font-weight: bold;" th:text="${totalBooks}">0</span>
+            <div style="font-size: 0.9rem;">Total Books</div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start;">
+        <form action="/search" method="get" style="flex: 1; display: flex; gap: 10px;">
+            <input type="number" name="id" placeholder="Search by ID (Binary Search)..." style="margin:0;" required>
+            <button class="btn" style="width: auto; margin:0;">Search</button>
+        </form>
+
+        <div style="display: flex; gap: 10px;">
+            <a href="/sort/selection" class="btn btn-outline" style="width: auto; margin:0;">Selection Sort (ID)</a>
+            <a href="/sort/merge" class="btn btn-outline" style="width: auto; margin:0;">Merge Sort (ID)</a>
+            <a href="/dashboard" class="btn" style="background: #6b7280; width: auto; margin:0;">Reset</a>
+        </div>
+    </div>
+
+    <div th:if="${error}" style="background: #fee2e2; color: #b91c1c; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;" th:text="${error}"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th width="10%">Book ID</th>
+            <th width="40%">Title</th>
+            <th width="30%">Author</th>
+            <th width="20%">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${books}">
+            <td><span class="badge" th:text="${book.id}">101</span></td>
+            <td th:text="${book.title}">Title</td>
+            <td th:text="${book.author}">Author</td>
+            <td>
+                <a th:href="@{/delete/{id}(id=${book.id})}" style="color: #ef4444; text-decoration: none; font-weight: 500;">Delete</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(books)}">
+            <td colspan="4" style="text-align: center; padding: 2rem; color: #888;">No books found. Add one from the sidebar.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
